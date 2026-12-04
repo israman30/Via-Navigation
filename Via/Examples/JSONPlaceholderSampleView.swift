@@ -191,6 +191,7 @@ private struct JSONPlaceholderUserDetailView: View {
 struct JSONPlaceholderSampleView_Previews: PreviewProvider {
     static var previews: some View {
         JSONPlaceholderSampleView()
+            .previewDisplayName("JSONPlaceholder Users")
     }
 }
 #endif

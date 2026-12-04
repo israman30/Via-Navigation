@@ -153,6 +153,7 @@ private struct NavigationTestSettings: View {
 struct NavigationTestView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationTestView()
+            .previewDisplayName("Navigation Test")
     }
 }
 #endif

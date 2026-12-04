@@ -213,7 +213,7 @@ public final class SomeViewController: UIViewController {
 struct UIKitSetupSample_Previews: PreviewProvider {
     static var previews: some View {
         UIKitSetupSamplePreview()
+            .previewDisplayName("UIKit Setup")
     }
 }
 #endif
-

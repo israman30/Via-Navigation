@@ -125,10 +125,11 @@ private struct TransitionSampleSheetView: View {
 
 // MARK: - Previews
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 struct TransitionCustomizationSampleRootView_Previews: PreviewProvider {
     static var previews: some View {
         TransitionCustomizationSampleRootView()
+            .previewDisplayName("Transition - SwiftUI")
     }
 }
 
@@ -149,9 +150,9 @@ struct TransitionCustomizationUIKitHostPreview_Previews: PreviewProvider {
     static var previews: some View {
         TransitionCustomizationUIKitHostPreview()
             .ignoresSafeArea()
+            .previewDisplayName("Transition - UIKit")
     }
 }
 #endif
 
 #endif
-

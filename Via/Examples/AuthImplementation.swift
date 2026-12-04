@@ -245,10 +245,11 @@ private struct HomeView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 struct AuthFlowRootView_Previews: PreviewProvider {
     static var previews: some View {
         AuthFlowRootView()
+            .previewDisplayName("Authentication Flow")
     }
 }
 

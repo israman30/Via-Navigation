@@ -437,6 +437,7 @@ private struct UIKitSamplePreview: UIViewControllerRepresentable {
 struct UIKitImplementationSample_Previews: PreviewProvider {
     static var previews: some View {
         UIKitSamplePreview()
+            .previewDisplayName("UIKit Implementation")
     }
 }
 #endif

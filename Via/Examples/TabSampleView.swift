@@ -193,11 +193,11 @@ private struct AboutView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 struct TabSampleRootView_Previews: PreviewProvider {
     static var previews: some View {
         TabSampleRootView()
+            .previewDisplayName("Tab Navigation Sample")
     }
 }
 #endif
-

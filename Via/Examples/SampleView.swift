@@ -140,10 +140,11 @@ private struct Settings: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 struct CoordinatorSampleRootView_Previews: PreviewProvider {
     static var previews: some View {
         AppSampleRootView()
+            .previewDisplayName("Coordinator Sample")
     }
 }
 #endif

@@ -58,6 +58,7 @@ public struct ExternalNavigationSampleView: View {
 struct ExternalNavigationSampleView_Previews: PreviewProvider {
     static var previews: some View {
         ExternalNavigationSampleView()
+            .previewDisplayName("External Navigation")
     }
 }
 #endif

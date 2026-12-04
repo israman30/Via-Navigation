@@ -185,11 +185,11 @@ private struct DetailsView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 struct DeepLinkSampleRootView_Previews: PreviewProvider {
     static var previews: some View {
         DeepLinkSampleRootView()
+            .previewDisplayName("Deep Link Sample")
     }
 }
 #endif
-
