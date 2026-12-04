@@ -20,7 +20,7 @@ import Via
 /// - Root: `LoginView`
 /// - Push: `SignupView`
 /// - After success: `HomeView` replaces the root
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 public struct AuthFlowRootView: View {
     public init() {}
 
@@ -29,13 +29,13 @@ public struct AuthFlowRootView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private enum AuthRoute: Hashable {
     /// Create-account screen pushed from `LoginView`.
     case signup
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 @MainActor
 private final class AuthCoordinator: ViaNavigator<AuthRoute> {
     /// When `true`, `rootView()` renders `HomeView`; otherwise it renders `LoginView`.
@@ -79,7 +79,7 @@ private final class AuthCoordinator: ViaNavigator<AuthRoute> {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct LoginView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
 
@@ -143,7 +143,7 @@ private struct LoginView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct SignupView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
 
@@ -220,7 +220,7 @@ private struct SignupView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct HomeView: View {
     @EnvironmentObject private var coordinator: AuthCoordinator
     let email: String

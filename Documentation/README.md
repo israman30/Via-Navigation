@@ -8,6 +8,14 @@ This folder contains topic-focused guides for using **Via** in SwiftUI and UIKit
   <img alt="Swift 6.3" src="https://img.shields.io/badge/Swift-6.3-F05138">
 </p>
 
+## Platform support
+
+- UIKit core and `ViaNavigatorViewController`: iOS 13+
+- SwiftUI `NavigationStack` hosts and `TabView` hosts: iOS 16+
+- macOS SwiftUI hosts: macOS 13+
+- Legacy devices on iOS 15 or iOS 16 remain compatible with UIKit/core APIs.
+- iOS 18, iOS 26, and iOS 27 are supported through the package's current iOS 13+ deployment baseline and platform availability checks.
+
 ## Guides
 
 - [SwiftUI](SwiftUI.md)

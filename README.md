@@ -30,6 +30,19 @@
 - **Transition customization**: push with `.native` / `.none` / `.fade` (UIKit host supports real fade)
 - **Navigation title helper**: `viaNavigationTitle(..., displayMode:)` (bridged to UIKit hosting)
 
+## Platform support
+
+Via uses capability-based minimums rather than advertising support only for the newest iOS release:
+
+| Platform / host | Minimum | Supported scope |
+|---|---:|---|
+| UIKit core / `ViaNavigatorViewController` | iOS 13 | Navigation stacks, routes, pop APIs, and UIKit presentation |
+| SwiftUI `ViaNavigatorView` | iOS 16 | SwiftUI `NavigationStack` and presentation hosting |
+| SwiftUI `ViaTabNavigatorView` | iOS 16 | Tab-aware navigation with independent stacks |
+| macOS SwiftUI hosts | macOS 13 | SwiftUI navigation, tabs, routing, and presentation |
+
+The package remains compatible with iOS 13 and newer. Current iOS releases—including iOS 18, iOS 26, and iOS 27—use the appropriate system APIs guarded by availability checks. iOS 15 and iOS 16 can use UIKit/core APIs where the required system framework is available; SwiftUI `NavigationStack` hosts require iOS 16+.
+
 ## Requirements
 
 - **iOS**: 13+ (core + UIKit host), 16+ for SwiftUI hosts (`NavigationStack` / `TabView` hosts)
