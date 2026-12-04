@@ -12,7 +12,7 @@ import Via
 /// Tip:
 /// - In real apps, you’d typically call `handle(url:)` from `scene(_:openURLContexts:)` (UIKit) or
 ///   `onOpenURL` (SwiftUI). This sample also includes buttons to simulate incoming URLs.
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 public struct DeepLinkSampleRootView: View {
     public init() {}
 
@@ -21,14 +21,14 @@ public struct DeepLinkSampleRootView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private enum DeepLinkRoute: Hashable {
     case profile
     case profileSettings
     case details(id: String)
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 @MainActor
 private final class DeepLinkCoordinator: ViaNavigator<DeepLinkRoute> {
     override init() {
@@ -68,7 +68,7 @@ private final class DeepLinkCoordinator: ViaNavigator<DeepLinkRoute> {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct DeepLinkHome: View {
     @EnvironmentObject private var coordinator: DeepLinkCoordinator
     @State private var urlString: String = "myapp://profile/settings"
@@ -125,7 +125,7 @@ private struct DeepLinkHome: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct ProfileView: View {
     @EnvironmentObject private var coordinator: DeepLinkCoordinator
 
@@ -140,7 +140,7 @@ private struct ProfileView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct ProfileSettingsView: View {
     @EnvironmentObject private var coordinator: DeepLinkCoordinator
 
@@ -161,7 +161,7 @@ private struct ProfileSettingsView: View {
     }
 }
 
-@available(iOS 16.0, *)
+@available(iOS 16.0, macOS 13.0, *)
 private struct DetailsView: View {
     @EnvironmentObject private var coordinator: DeepLinkCoordinator
     let id: String
