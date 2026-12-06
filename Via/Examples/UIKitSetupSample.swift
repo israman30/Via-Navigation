@@ -1,29 +1,23 @@
 #if canImport(UIKit)
-import UIKit
 import SwiftUI
+import UIKit
 import Via
 
-// MARK: - Minimal UIKit setup sample
+// MARK: - UIKit setup + 20-row table sample
 
 @available(iOS 16.0, *)
-/// A minimal UIKit-first sample showing a scene-based app setup:
-/// `UIWindow(windowScene:)` → `UINavigationController` → `SomeViewController`.
-///
-/// `SomeViewController` demonstrates a UIKit `UITableView` root that navigates *via Via*:
-/// tapping a cell calls `coordinator.navigate(to:)`, and the coordinator pushes a SwiftUI detail view.
+/// A UIKit-first sample that uses `ViaNavigatorViewController` as the navigation host.
+/// Tapping a table row pushes a SwiftUI detail screen through `ViaNavigator`.
 public enum UIKitSetupSample {
     @MainActor
     public static func makeRootViewController() -> UIViewController {
-        UINavigationController(rootViewController: SomeViewController())
+        ViaNavigatorViewController(coordinator: SomeCoordinator())
     }
 }
 
-// MARK: - SceneDelegate (copy/paste sample)
+// MARK: - SceneDelegate
 
 @available(iOS 16.0, *)
-/// Copy/paste sample for UIKit apps that use a scene-based lifecycle.
-///
-/// Note: It’s named `UIKitSetupSceneDelegate` to avoid colliding with your app’s own `SceneDelegate`.
 public final class UIKitSetupSceneDelegate: UIResponder, UIWindowSceneDelegate {
     public var window: UIWindow?
 
@@ -41,33 +35,28 @@ public final class UIKitSetupSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-// MARK: - Preview
-
-@available(iOS 16.0, *)
-private struct UIKitSetupSamplePreview: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIKitSetupSample.makeRootViewController()
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
-}
-
-// MARK: - Via coordinator (sample embedded in UIKit)
+// MARK: - Via route and coordinator
 
 @available(iOS 16.0, *)
 private enum SomeRoute: Hashable {
-    /// SwiftUI detail pushed by the coordinator.
     case detail(id: Int)
 }
 
 @available(iOS 16.0, *)
 @MainActor
-/// Coordinator responsible for converting `SomeRoute` values into screens.
-///
-/// In this sample:
-/// - The **root** is a UIKit `UITableViewController` embedded inside SwiftUI.
-/// - The **destination** is a SwiftUI detail view pushed via Via.
 private final class SomeCoordinator: ViaNavigator<SomeRoute> {
+    override init() {
+        super.init()
+
+        // Incoming URLs such as myapp://item/10 replace the stack with Item 10.
+        urlRouter.register("myapp://item/:id") { request in
+            guard let value = request.pathParameters["id"],
+                  let id = Int(value),
+                  (1...20).contains(id) else { return nil }
+            return .replace(with: .detail(id: id))
+        }
+    }
+
     override func rootView() -> AnyView {
         AnyView(SomeRootView())
     }
@@ -80,10 +69,9 @@ private final class SomeCoordinator: ViaNavigator<SomeRoute> {
     }
 }
 
+// MARK: - SwiftUI views
+
 @available(iOS 16.0, *)
-/// Root screen for the coordinator.
-///
-/// We embed a UIKit table view here so the sample shows: UIKit interaction → Via navigation.
 private struct SomeRootView: View {
     @EnvironmentObject private var coordinator: SomeCoordinator
 
@@ -100,22 +88,38 @@ private struct SomeDetailView: View {
 
     var body: some View {
         List {
-            Text("Detail id = \(id)")
-            Button("Pop") {
-                coordinator.navigateBack()
+            Section("Selected item") {
+                Text("Item \(id)")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+
+                Text("Index: \(id)")
+                    .foregroundStyle(.secondary)
             }
-            Button("Pop to root") {
-                coordinator.navigateToRoot()
+
+            Section("Deep link") {
+                Button("Open Item 10") {
+                    _ = coordinator.handle(url: "myapp://item/10")
+                }
+            }
+
+            Section("Navigation") {
+                Button("Pop") {
+                    coordinator.navigateBack()
+                }
+
+                Button("Pop to table") {
+                    coordinator.navigateToRoot()
+                }
             }
         }
-        .navigationTitle("Detail")
+        .navigationTitle("Detail \(id)")
     }
 }
 
+// MARK: - UIKit table bridge
+
 @available(iOS 16.0, *)
-/// Bridges a UIKit `UITableViewController` into SwiftUI.
-///
-/// The table controller receives the coordinator so it can call `navigate(to:)` on selection.
 private struct SomeTableViewControllerHost: UIViewControllerRepresentable {
     @ObservedObject var coordinator: SomeCoordinator
 
@@ -128,14 +132,13 @@ private struct SomeTableViewControllerHost: UIViewControllerRepresentable {
 
 @available(iOS 16.0, *)
 @MainActor
-/// A UIKit table that triggers Via navigation programmatically on selection.
 private final class SomeItemsTableViewController: UITableViewController {
     private enum Constants {
-        static let cellReuseIdentifier = "cell"
+        static let cellReuseIdentifier = "ViaItemCell"
     }
 
     private let coordinator: SomeCoordinator
-    private let items: [Int] = Array(1...20)
+    private let items = Array(1...20)
 
     init(coordinator: SomeCoordinator) {
         self.coordinator = coordinator
@@ -151,6 +154,43 @@ private final class SomeItemsTableViewController: UITableViewController {
         super.viewDidLoad()
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Constants.cellReuseIdentifier)
         tableView.allowsSelection = true
+        configureDeepLinkHeader()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        guard let header = tableView.tableHeaderView else { return }
+        let targetWidth = tableView.bounds.width
+        if header.frame.width != targetWidth {
+            header.frame = CGRect(x: 0, y: 0, width: targetWidth, height: 64)
+            tableView.tableHeaderView = header
+        }
+    }
+
+    private func configureDeepLinkHeader() {
+        let header = UIView(frame: CGRect(x: 0, y: 0, width: tableView.bounds.width, height: 64))
+
+        var configuration = UIButton.Configuration.borderedProminent()
+        configuration.title = "Open Deep Link: Item 10"
+
+        let button = UIButton(configuration: configuration)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(openDeepLink), for: .touchUpInside)
+        header.addSubview(button)
+
+        NSLayoutConstraint.activate([
+            button.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
+            button.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
+            button.topAnchor.constraint(equalTo: header.topAnchor, constant: 8),
+            button.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -8)
+        ])
+
+        tableView.tableHeaderView = header
+    }
+
+    @objc private func openDeepLink() {
+        _ = coordinator.handle(url: "myapp://item/10")
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int {
@@ -161,13 +201,20 @@ private final class SomeItemsTableViewController: UITableViewController {
         items.count
     }
 
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: Constants.cellReuseIdentifier, for: indexPath)
+    override func tableView(
+        _ tableView: UITableView,
+        cellForRowAt indexPath: IndexPath
+    ) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(
+            withIdentifier: Constants.cellReuseIdentifier,
+            for: indexPath
+        )
         let id = items[indexPath.row]
-        var config = cell.defaultContentConfiguration()
-        config.text = "Item \(id)"
-        config.secondaryText = "Tap to navigate via Via"
-        cell.contentConfiguration = config
+
+        var configuration = cell.defaultContentConfiguration()
+        configuration.text = "Item \(id)"
+        configuration.secondaryText = "Tap to navigate via Via"
+        cell.contentConfiguration = configuration
         cell.accessoryType = .disclosureIndicator
         return cell
     }
@@ -175,45 +222,26 @@ private final class SomeItemsTableViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let id = items[indexPath.row]
         tableView.deselectRow(at: indexPath, animated: true)
-        // UIKit interaction → Via navigation → SwiftUI destination.
         coordinator.navigate(to: .detail(id: id))
     }
 }
 
+// MARK: - Preview
+
 @available(iOS 16.0, *)
-/// UIKit container that embeds the Via flow using a `UIHostingController`.
-public final class SomeViewController: UIViewController {
-    private let coordinator = SomeCoordinator()
-    private var hostingController: UIViewController?
-
-    public override func viewDidLoad() {
-        super.viewDidLoad()
-
-        title = "Some"
-        view.backgroundColor = .systemBackground
-
-        let root = ViaNavigatorView(coordinator: self.coordinator)
-        let hosting = UIHostingController(rootView: AnyView(root.environmentObject(coordinator)))
-
-        addChild(hosting)
-        view.addSubview(hosting.view)
-        hosting.view.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            hosting.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            hosting.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            hosting.view.topAnchor.constraint(equalTo: view.topAnchor),
-            hosting.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
-        hosting.didMove(toParent: self)
-        hostingController = hosting
+private struct UIKitSetupSamplePreview: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController {
+        UIKitSetupSample.makeRootViewController()
     }
+
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
 }
 
 @available(iOS 16.0, *)
 struct UIKitSetupSample_Previews: PreviewProvider {
     static var previews: some View {
         UIKitSetupSamplePreview()
-            .previewDisplayName("UIKit Setup")
+            .previewDisplayName("UIKit Table + Deep Link")
     }
 }
 #endif

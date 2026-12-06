@@ -19,10 +19,25 @@
 
 # ViaNavigation
 
+[![GitHub release](https://img.shields.io/github/v/release/israman30/Via-Navigation)](https://github.com/israman30/Via-Navigation/releases)
+
+## Latest release: 1.1.0
+
+### What's new
+
+- **UIKit table-view integration**: tap a 20-row `UITableView` list and navigate to SwiftUI details through `ViaNavigatorViewController`.
+- **Deep-link table actions**: open `myapp://item/:id` and replace the current stack with the matching item detail.
+- **External navigation**: open HTTP, HTTPS, email, and phone destinations in the system browser or URL handler.
+- **JSONPlaceholder demo**: load a user list from a network API and navigate to each detail view.
+- **Navigation test preview**: exercise push, replace, set-path, back, and root-navigation behavior.
+- **Cross-platform previews**: improved SwiftUI preview availability for iOS and macOS samples.
+- **Platform compatibility**: documented support for iOS 13+, iOS 15–27 targets, and macOS 13+ SwiftUI hosts.
+
 ## Features
 
 - **SwiftUI NavigationStack coordinator**: typed routes + centralized destination building (iOS 16+ host)
 - **UIKit hosting**: drive a `UINavigationController` from the same coordinator model (iOS 13+)
+- **UIKit table navigation**: connect 20-row `UITableView` cells to typed Via routes and SwiftUI detail views
 - **TabView support**: one independent navigation stack per tab (iOS 16+ host)
 - **Deep links / URL routing**: pattern matching with path/query params (single-stack + tab-aware)
 - **External navigation**: open web, email, and phone destinations in the system browser or URL handler
@@ -82,6 +97,39 @@ This repo includes a demo target you can run in Xcode:
   - [`Via/Examples/ExternalNavigationSampleView.swift`](Via/Examples/ExternalNavigationSampleView.swift)
   - [`Via/Examples/UIKitSetupSample.swift`](Via/Examples/UIKitSetupSample.swift)
   - [`Via/Examples/UIKitImplementationSample.swift`](Via/Examples/UIKitImplementationSample.swift)
+
+## UIKit table + deep-link example
+
+Use a UIKit table controller as the navigation entry point, while Via owns routing and destination construction:
+
+```swift
+override func tableView(
+    _ tableView: UITableView,
+    didSelectRowAt indexPath: IndexPath
+) {
+    tableView.deselectRow(at: indexPath, animated: true)
+    coordinator.navigate(to: .detail(id: indexPath.row + 1))
+}
+```
+
+The `UIKitSetupSample` registers `myapp://item/:id` and validates IDs from 1 through 20:
+
+```swift
+urlRouter.register("myapp://item/:id") { request in
+    guard let value = request.pathParameters["id"],
+          let id = Int(value),
+          (1...20).contains(id) else { return nil }
+    return .replace(with: .detail(id: id))
+}
+```
+
+Open it directly with:
+
+```swift
+_ = coordinator.handle(url: "myapp://item/10")
+```
+
+The complete implementation is in [`Via/Examples/UIKitSetupSample.swift`](Via/Examples/UIKitSetupSample.swift).
 
 ## External navigation
 
