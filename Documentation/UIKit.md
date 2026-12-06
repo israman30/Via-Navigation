@@ -63,6 +63,39 @@ struct SomeView: View {
 }
 ```
 
+### UIKit table view + deep-link navigation
+
+A UIKit `UITableViewController` can call the same Via APIs used by SwiftUI views:
+
+```swift
+override func tableView(
+    _ tableView: UITableView,
+    didSelectRowAt indexPath: IndexPath
+) {
+    tableView.deselectRow(at: indexPath, animated: true)
+    coordinator.navigate(to: .detail(id: indexPath.row + 1))
+}
+```
+
+Register a deep-link route in the coordinator:
+
+```swift
+urlRouter.register("myapp://item/:id") { request in
+    guard let value = request.pathParameters["id"],
+          let id = Int(value),
+          (1...20).contains(id) else { return nil }
+    return .replace(with: .detail(id: id))
+}
+```
+
+The route can be triggered from a table header button, an external app link, or an app URL context:
+
+```swift
+_ = coordinator.handle(url: "myapp://item/10")
+```
+
+See [`UIKitSetupSample.swift`](../Via/Examples/UIKitSetupSample.swift) for a complete 20-row table implementation with a full-width deep-link header button.
+
 ### Custom push animations (UIKit host)
 
 In UIKit hosting, `push(_:animation:)` can drive real custom transitions (source: [`ViaPushAnimation`](../Via/Sources/Via/ViaPushAnimation.swift), UIKit usage in [`ViaNavigatorViewController`](../Via/Sources/Via/ViaNavigatorViewController.swift#L125)):
