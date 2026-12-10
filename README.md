@@ -19,7 +19,7 @@
 
 # ViaNavigation
 
-[![GitHub release](https://img.shields.io/github/v/release/israman30/Via-Navigation)](https://github.com/israman30/Via-Navigation/releases)
+[![Release 1.1.0](https://img.shields.io/badge/release-1.1.0-0A84FF)](https://github.com/israman30/Via-Navigation/releases/tag/1.1.0)
 
 ## Latest release: 1.1.0
 
